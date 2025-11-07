@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Clock, ChevronLeft, ChevronRight, Flag } from 'lucide-react';
+import { Clock, ChevronLeft, ChevronRight, Flag, AlertCircle } from 'lucide-react';
 import { useExam } from '../contexts/ExamContext';
 import QuestionPalette from './QuestionPalette';
 
@@ -70,101 +70,121 @@ const ExamScreen = () => {
   const getSubjectColor = (subject) => {
     switch (subject) {
       case 'Physics':
-        return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200';
+        return 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300 border-blue-200 dark:border-blue-800';
       case 'Chemistry':
-        return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
+        return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
       case 'Mathematics':
-        return 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200';
+        return 'bg-purple-50 text-purple-700 dark:bg-purple-900/20 dark:text-purple-300 border-purple-200 dark:border-purple-800';
       default:
-        return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200';
+        return 'bg-gray-50 text-gray-700 dark:bg-gray-800 dark:text-gray-300 border-gray-200 dark:border-gray-700';
     }
   };
 
+  const isLowTime = timeRemaining < 600; // 10 minutes
+
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      {/* Header */}
-      <div className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
-        <div className="container mx-auto px-4 py-4">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-gray-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-900">
+      {/* Enhanced Header */}
+      <div className="bg-white dark:bg-gray-800 shadow-md border-b border-gray-200 dark:border-gray-700/50 sticky top-0 z-50">
+        <div className="container mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              JEE Mock Test
-            </h1>
-            <div className="flex items-center space-x-6">
-              <div className={`flex items-center space-x-2 px-4 py-2 rounded-lg ${
-                timeRemaining < 600 ? 'bg-red-100 dark:bg-red-900' : 'bg-blue-100 dark:bg-blue-900'
-              }`}>
-                <Clock className={`w-5 h-5 ${
-                  timeRemaining < 600 ? 'text-red-600 dark:text-red-400' : 'text-blue-600 dark:text-blue-400'
-                }`} />
-                <span className={`font-mono font-semibold ${
-                  timeRemaining < 600 ? 'text-red-900 dark:text-red-200' : 'text-blue-900 dark:text-blue-200'
-                }`}>
-                  {formatTime(timeRemaining)}
-                </span>
+            <div className="flex items-center gap-4">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center shadow-lg">
+                <span className="text-white font-bold text-lg">E</span>
+              </div>
+              <div>
+                <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+                  JEE Mock Test
+                </h1>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  Question {currentQuestionIndex + 1} of {questions.length}
+                </p>
               </div>
             </div>
+
+            <div className={`flex items-center gap-3 px-5 py-3 rounded-xl font-mono font-bold text-lg shadow-lg transition-all ${
+              isLowTime
+                ? 'bg-gradient-to-r from-red-500 to-red-600 text-white animate-pulse'
+                : 'bg-gradient-to-r from-indigo-500 to-indigo-600 text-white'
+            }`}>
+              <Clock className="w-5 h-5" />
+              <span>{formatTime(timeRemaining)}</span>
+            </div>
           </div>
+
+          {/* Low time warning */}
+          {isLowTime && (
+            <div className="mt-3 flex items-center gap-2 px-4 py-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+              <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400" />
+              <span className="text-sm text-red-800 dark:text-red-200 font-medium">
+                Less than 10 minutes remaining!
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="container mx-auto px-6 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
           {/* Question Panel */}
           <div className="lg:col-span-2">
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+            <div className="card p-8 fade-in">
               {/* Question Header */}
-              <div className="flex items-center justify-between mb-4 pb-4 border-b border-gray-200 dark:border-gray-700">
-                <div className="flex items-center space-x-3">
-                  <span className="text-sm font-semibold text-gray-500 dark:text-gray-400">
-                    Question {currentQuestionIndex + 1} of {questions.length}
-                  </span>
-                  <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getSubjectColor(currentQuestion.subject)}`}>
+              <div className="flex items-center justify-between mb-6 pb-6 border-b border-gray-200 dark:border-gray-700">
+                <div className="flex items-center gap-3">
+                  <span className={`px-4 py-1.5 rounded-xl text-sm font-semibold border ${getSubjectColor(currentQuestion.subject)}`}>
                     {currentQuestion.subject}
+                  </span>
+                  <span className="px-3 py-1 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 text-xs font-medium">
+                    {currentQuestion.difficulty}
                   </span>
                 </div>
                 <button
                   onClick={() => toggleMarkForReview(currentQuestionIndex)}
-                  className={`flex items-center space-x-2 px-3 py-1.5 rounded-lg transition-colors ${
+                  className={`flex items-center gap-2 px-4 py-2 rounded-xl font-medium text-sm transition-all ${
                     isMarkedForReview
-                      ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
-                      : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400'
+                      ? 'bg-amber-50 text-amber-700 border-2 border-amber-400 dark:bg-amber-900/20 dark:text-amber-300 dark:border-amber-600 shadow-md'
+                      : 'bg-gray-50 text-gray-600 border-2 border-gray-200 dark:bg-gray-700/50 dark:text-gray-400 dark:border-gray-600 hover:border-amber-400'
                   }`}
                 >
-                  <Flag className="w-4 h-4" />
-                  <span className="text-sm font-medium">
-                    {isMarkedForReview ? 'Marked' : 'Mark for Review'}
-                  </span>
+                  <Flag className="w-4 h-4" fill={isMarkedForReview ? 'currentColor' : 'none'} />
+                  <span>{isMarkedForReview ? 'Marked' : 'Mark'}</span>
                 </button>
               </div>
 
               {/* Question Text */}
-              <div className="mb-6">
-                <p className="text-lg text-gray-900 dark:text-white leading-relaxed">
-                  {currentQuestion.question}
-                </p>
+              <div className="mb-8">
+                <div className="flex items-start gap-3">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center font-bold text-indigo-700 dark:text-indigo-300">
+                    Q
+                  </div>
+                  <p className="flex-1 text-lg text-gray-900 dark:text-white leading-relaxed pt-1">
+                    {currentQuestion.question}
+                  </p>
+                </div>
               </div>
 
               {/* Options */}
-              <div className="space-y-3 mb-6">
+              <div className="space-y-3 mb-8">
                 {Object.entries(currentQuestion.options).map(([key, value]) => (
                   <button
                     key={key}
                     onClick={() => handleOptionSelect(key)}
-                    className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
+                    className={`w-full text-left p-5 rounded-xl border-2 transition-all duration-200 group ${
                       currentAnswer === key
-                        ? 'border-blue-600 bg-blue-50 dark:bg-blue-900/30 dark:border-blue-500'
-                        : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 bg-white dark:bg-gray-800'
+                        ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-900/20 dark:border-indigo-500 shadow-lg shadow-indigo-500/20'
+                        : 'border-gray-200 dark:border-gray-700 hover:border-indigo-300 dark:hover:border-indigo-700 bg-white dark:bg-gray-800/50 hover:shadow-md'
                     }`}
                   >
-                    <div className="flex items-start space-x-3">
-                      <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-semibold ${
+                    <div className="flex items-start gap-4">
+                      <div className={`flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center font-bold text-base transition-all ${
                         currentAnswer === key
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300'
+                          ? 'bg-gradient-to-br from-indigo-600 to-indigo-700 text-white shadow-lg'
+                          : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900/30'
                       }`}>
                         {key}
                       </div>
-                      <span className="flex-1 text-gray-900 dark:text-white pt-1">
+                      <span className="flex-1 text-gray-900 dark:text-white pt-2">
                         {value}
                       </span>
                     </div>
@@ -173,12 +193,12 @@ const ExamScreen = () => {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
-                <div className="flex space-x-3">
+              <div className="flex items-center justify-between pt-6 border-t border-gray-200 dark:border-gray-700">
+                <div className="flex gap-3">
                   <button
                     onClick={handlePrevious}
                     disabled={currentQuestionIndex === 0}
-                    className="flex items-center space-x-2 px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all font-medium"
                   >
                     <ChevronLeft className="w-4 h-4" />
                     <span>Previous</span>
@@ -186,23 +206,23 @@ const ExamScreen = () => {
                   <button
                     onClick={() => clearAnswer(currentQuestionIndex)}
                     disabled={!currentAnswer}
-                    className="px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    className="px-5 py-2.5 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all font-medium"
                   >
-                    Clear Response
+                    Clear
                   </button>
                 </div>
-                <div className="flex space-x-3">
+                <div className="flex gap-3">
                   {currentQuestionIndex === questions.length - 1 ? (
                     <button
                       onClick={handleSubmit}
-                      className="px-6 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 transition-colors font-semibold"
+                      className="px-8 py-2.5 rounded-xl bg-gradient-to-r from-green-600 to-emerald-600 text-white hover:from-green-700 hover:to-emerald-700 transition-all font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
                     >
                       Submit Exam
                     </button>
                   ) : (
                     <button
                       onClick={handleNext}
-                      className="flex items-center space-x-2 px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors"
+                      className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 text-white hover:from-indigo-700 hover:to-indigo-800 transition-all font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
                     >
                       <span>Next</span>
                       <ChevronRight className="w-4 h-4" />
